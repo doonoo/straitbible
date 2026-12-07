@@ -6,8 +6,8 @@
 #define MyAppPublisher "Strait Bible contributors (based on Unbound Bible by Vladimir Rybant)"
 #define MyAppURL "https://github.com/doonoo/straitbible"
 #define MyAppExeName "straitbible.exe"
-#define MyAppVersion "6.4"
-#define MyAppOutput "straitbible_6.4"
+#define MyAppVersion "6.5"
+#define MyAppOutput "straitbible_6.5"
 
 [Setup]
  AppName={#MyAppName}

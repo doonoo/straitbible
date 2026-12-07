@@ -1,7 +1,9 @@
 # Changes
 
-## Unreleased
+## 6.5
 
+- Compare tab: a link to the next verse beside the reference moves on to the next verse (then the next chapter and book) without leaving the tab.
+- Copy As...: new options to add the translation name (full or abbreviated) to the copied reference.
 - Linux: the program is now built with the Qt5 widgetset instead of GTK2 (`packaging/build-linux.sh`; set `LCL_WIDGETSET=gtk2` to get the old build). GTK2 has no dark themes on most current desktops, so menus, toolbars and dialogs stayed light grey next to the program's own dark theme, and combo boxes and fields in the Options window looked empty. The Qt5 build follows the desktop's own Qt theme (qt5ct, Kvantum, ...). It needs the `qt5pas` library (package `qt5pas` on Arch, `libqt5pas1` on Debian and Ubuntu).
 
 ## 6.4
