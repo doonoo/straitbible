@@ -1,5 +1,9 @@
 # Changes
 
+## 6.6.1
+
+- Linux: the release build links again (it failed since 6.5 with the Qt5 library of Ubuntu 22.04), so the `.tar.gz` and `.deb` are back on the Releases page.
+
 ## 6.6
 
 - Import of e-Sword Bibles:
