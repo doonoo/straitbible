@@ -371,7 +371,7 @@ var
 implementation
 
 uses
-  {$ifdef windows} UmParseWin, ComObj, {$endif} Variants,
+  {$ifdef windows} UmParseWin, ComObj, {$endif} Variants, Math,
   FormAbout, FormNotify, FormSearch, FormOptions, FormCopy, FormShelf,
   UnitTools, UnitLocal, UnitModule, UnitBible, UnitCommentary, UnitDictionary,
   UnitTheme, UnitFonts, UnitChrome, UnitChromeIcons, UnitPlan, FormPlan, UnitBackground;
@@ -822,6 +822,7 @@ begin
   dark := ThemeEnabled and (Red(c) * 3 + Green(c) * 6 + Blue(c) < 1280);
 
   ChromeUpdate(Self, PageControl, ThemeEnabled, Chrome, ChromeText, TextBackground, ThemeLink);
+  ChromeComboPopup(ComboBox);
 
   ChromeStatusBar(StatusBar);
   ChromeDarkScrollbars(BookBox, dark);
@@ -1835,15 +1836,74 @@ begin
 end;
 
 procedure TMainForm.ComboBoxChange(Sender: TObject);
+var
+  i : integer;
 begin
-  if Tools.SetCurrBible(ComboBox.Items[ComboBox.ItemIndex]) then ShowCurrBible;
+  i := ComboBox.ItemIndex;
+  if i < 0 then Exit;
+  if ComboBox.Items.Objects[i] = nil then // a group heading: take the Bible below (or above) it
+    begin
+      if (i + 1 < ComboBox.Items.Count) and (ComboBox.Items.Objects[i + 1] <> nil) then Inc(i)
+      else if (i > 0) and (ComboBox.Items.Objects[i - 1] <> nil) then Dec(i)
+      else Exit;
+      ComboBox.ItemIndex := i;
+    end;
+  if Tools.SetCurrBible(TBible(ComboBox.Items.Objects[i])) then ShowCurrBible;
 end;
 
+// Bibles with a short description of their contents on the right, group headings in small caps
 procedure TMainForm.ComboBoxDrawItem(Control: TWinControl; Index: integer; ARect: TRect; State: TOwnerDrawState);
+var
+  C : TCanvas;
+  Bible : TBible;
+  tag : string;
+  x, y : integer;
+  fore, back : TColor;
 begin
-  ComboBox.canvas.fillrect(ARect);
-  Canvas.TextOut(ARect.Left + 5, ARect.Top, ComboBox.Items[Index]);
-  Canvas.TextOut(ARect.Left + 220, ARect.Top, '[ru]');
+  C := ComboBox.Canvas;
+  if (Index < 0) or (Index >= ComboBox.Items.Count) then Exit;
+  Bible := TBible(ComboBox.Items.Objects[Index]);
+
+  if (odSelected in State) and (Bible <> nil) and not (odComboBoxEdit in State) then
+    begin
+      back := clHighlight;
+      fore := clHighlightText;
+    end
+  else
+    begin
+      back := ComboBox.Color;
+      fore := ComboBox.Font.Color;
+    end;
+  C.Brush.Color := back;
+  C.FillRect(ARect);
+  C.Font := ComboBox.Font;
+  y := ARect.Top + (ARect.Bottom - ARect.Top - C.TextHeight('Wg')) div 2;
+
+  if Bible = nil then // heading
+    begin
+      C.Font.Style := [fsBold];
+      C.Font.Height := ComboBox.Font.Height * 9 div 10;
+      C.Font.Color := MixColors(back, fore, 60);
+      y := ARect.Top + (ARect.Bottom - ARect.Top - C.TextHeight('Wg')) div 2;
+      C.TextOut(ARect.Left + 4, y, UpperCase(ComboBox.Items[Index]));
+      Exit;
+    end;
+
+  if not (odComboBoxEdit in State) and (ChromeComboListWidth(ComboBox) > 0) then // Qt5: the rows
+    ARect.Right := Min(ARect.Right, ARect.Left + ChromeComboListWidth(ComboBox));  // can be wider than the list
+  x := ARect.Left + iif(odComboBoxEdit in State, 4, 14); // the Bibles are indented under the headings
+  tag := iif(odComboBoxEdit in State, '', Bible.ContentsTag);
+  C.Font.Color := fore;
+  if tag <> '' then
+    begin
+      C.Font.Height := ComboBox.Font.Height * 9 div 10;
+      C.Font.Color := MixColors(back, fore, 60);
+      C.TextOut(ARect.Right - C.TextWidth(tag) - 6, ARect.Top + (ARect.Bottom - ARect.Top - C.TextHeight(tag)) div 2, tag);
+      ARect.Right := ARect.Right - C.TextWidth(tag) - 14;
+      C.Font.Height := ComboBox.Font.Height;
+      C.Font.Color := fore;
+    end;
+  C.TextRect(ARect, x, y, ComboBox.Items[Index]);
 end;
 
 procedure TMainForm.CmdCompare(Sender: TObject);
@@ -2146,16 +2206,42 @@ end;
 
 //-------------------------------------------------------------------------------------------------
 
+// the favorite Bibles, grouped by what they contain (full Bibles, New Testament, ...)
 procedure TMainForm.LoadComboBox;
 var
-  Item : string;
+  Bible : TBible;
+  Group : TBibleGroup;
+  used : integer = 0;
+  headings : boolean;
 begin
-  ComboBox.Items.Clear;
-  for Item in Tools.Get_FavoriteBiles do
-    begin
-      ComboBox.Items.Add(Item);
-      if Item = CurrBible.name then ComboBox.ItemIndex := ComboBox.Items.Count - 1;
-    end;
+  for Group in TBibleGroup do
+    for Bible in Tools.Bibles do
+      if (Bible.favorite or (Bible = CurrBible)) and (Bible.ContentsGroup = Group) then
+        begin
+          Inc(used);
+          Break;
+        end;
+  headings := used > 1; // no headings when all the Bibles are of one kind
+
+  ComboBox.Items.BeginUpdate;
+  try
+    ComboBox.Items.Clear;
+    for Group in TBibleGroup do
+      begin
+        used := ComboBox.Items.Count;
+        for Bible in Tools.Bibles do
+          begin
+            if not Bible.favorite and (Bible <> CurrBible) then Continue;
+            if Bible.ContentsGroup <> Group then Continue;
+            if headings and (ComboBox.Items.Count = used) then
+              ComboBox.Items.AddObject(BibleGroupName(Group), nil);
+            ComboBox.Items.AddObject(Bible.Name, Bible);
+            if Bible = CurrBible then ComboBox.ItemIndex := ComboBox.Items.Count - 1;
+          end;
+      end;
+  finally
+    ComboBox.Items.EndUpdate;
+  end;
 end;
 
 procedure TMainForm.UpdateCaption(s: string);

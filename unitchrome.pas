@@ -19,7 +19,7 @@ unit UnitChrome;
 interface
 
 uses
-  Classes, SysUtils, Graphics, Controls, Forms, ComCtrls, Menus;
+  Classes, SysUtils, Graphics, Controls, Forms, ComCtrls, Menus, StdCtrls;
 
 // enabled = False restores the system look.
 procedure ChromeUpdate(Form: TForm; Tabs: TPageControl; enabled: boolean;
@@ -44,10 +44,18 @@ procedure ChromeContainer(Root: TWinControl; enabled: boolean;
 // enabled = False gives them back to the system.
 procedure ChromeMenu(Menu: TMenu; enabled: boolean);
 
+// Qt5: the drop-down list of a combo box opens below it with DropDownCount rows
+// (the Fusion style puts it over the box and makes it as tall as the screen); the list is wider
+// than the box, so that long names and the description of their contents fit.
+procedure ChromeComboPopup(Combo: TCustomComboBox);
+
+// the visible width of the drop-down list of a combo box (Qt5), 0 when unknown
+function ChromeComboListWidth(Combo: TCustomComboBox): integer;
+
 implementation
 
 uses
-  LCLType, StdCtrls, ExtCtrls, LCLProc {$ifdef windows}, Windows, Messages {$endif}
+  LCLType, ExtCtrls, LCLProc {$ifdef windows}, Windows, Messages {$endif}
   {$ifdef LCLQt5}, qt5, qtwidgets {$endif};
 
 {$ifdef windows}
@@ -615,6 +623,15 @@ begin
   InvalidateRect(Bar.Handle, nil, True);
 end;
 
+procedure ChromeComboPopup(Combo: TCustomComboBox);
+begin
+end;
+
+function ChromeComboListWidth(Combo: TCustomComboBox): integer;
+begin
+  Result := 0;
+end;
+
 {$else}
 
 {$ifdef LCLQt5}
@@ -668,10 +685,36 @@ begin
     else
       SetStyleSheet(TQtTabWidget(Tabs.Handle).TabBar.Widget, '');
 end;
+procedure ChromeComboPopup(Combo: TCustomComboBox);
+begin
+  if (Combo <> nil) and Combo.HandleAllocated then
+    begin
+      SetStyleSheet(TQtComboBox(Combo.Handle).Widget, 'QComboBox { combobox-popup: 0; }');
+      // the list sits in a popup frame that Qt sizes to the box; a minimum width widens it
+      QWidget_setMinimumWidth(QWidget_parentWidget(TQtComboBox(Combo.Handle).DropList.Widget), 460);
+    end;
+end;
+
+function ChromeComboListWidth(Combo: TCustomComboBox): integer;
+begin
+  Result := 0;
+  if (Combo <> nil) and Combo.HandleAllocated then
+    Result := QWidget_width(QAbstractScrollArea_viewport(
+      QAbstractScrollAreaH(TQtComboBox(Combo.Handle).DropList.Widget)));
+end;
 {$else}
 procedure ChromeUpdate(Form: TForm; Tabs: TPageControl; enabled: boolean;
   bar, barText, selected, accent: TColor);
 begin
+end;
+
+procedure ChromeComboPopup(Combo: TCustomComboBox);
+begin
+end;
+
+function ChromeComboListWidth(Combo: TCustomComboBox): integer;
+begin
+  Result := 0;
 end;
 {$endif}
 

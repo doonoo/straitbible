@@ -72,13 +72,15 @@ const
   clFavr = 0; // column
   clName = 1;
   clLang = 2;
-  clsMax = 3;
+  clCont = 3; // Bibles only: what the Bible contains (OT + NT, NT, ...)
+  clsMax = 4;
 
 procedure TShelfForm.Localize;
 begin
   Caption := ' ' + T('Modules');
 
   BiblesGrid      .Columns[clName].Title.Caption := T('Title');
+  BiblesGrid      .Columns[clCont].Title.Caption := T('Contents');
   CommentariesGrid.Columns[clName].Title.Caption := T('Title');
   DictionariesGrid.Columns[clName].Title.Caption := T('Title');
 
@@ -139,18 +141,25 @@ end;
 //                                       Actions
 //-------------------------------------------------------------------------------------------------
 
+// the module shown in a row (the rows are sorted when a column title is clicked)
+function RowModule(Grid: TStringGrid; aRow: integer): TModule;
+begin
+  Result := nil;
+  if (aRow > 0) and (aRow < Grid.RowCount) then Result := TModule(Grid.Objects[clName, aRow]);
+end;
+
 procedure TShelfForm.GridCheckboxToggled(Sender: TObject; aCol, aRow: Integer; aState: TCheckboxState);
 begin
   if (aCol <> 0) or (aRow <= 0) then Exit;
 
   if Sender = BiblesGrid then
     begin
-      if CurrBible = Tools.Bibles[aRow-1] then aState := cbChecked;
-      Tools.Bibles[aRow-1].favorite := aState = cbChecked
+      if CurrBible = RowModule(BiblesGrid, aRow) then aState := cbChecked;
+      RowModule(BiblesGrid, aRow).favorite := aState = cbChecked
     end;
 
   if Sender = CommentariesGrid then
-    Tools.Commentaries[aRow-1].favorite := aState = cbChecked;
+    RowModule(CommentariesGrid, aRow).favorite := aState = cbChecked;
 
   (Sender as TStringGrid).Cells[aCol, aRow] := iif(aState = cbChecked, '*', '');
 end;
@@ -171,8 +180,11 @@ var
     List[clFavr] := iif(Module.favorite,'*','');
     List[clName] := ' ' + Module.Name;
     List[clLang] := Module.language;
+    if Module is TBible then List[clCont] := ' ' + TBible(Module).ContentsTag;
+    SetLength(List, Grid.ColCount);
 
     Grid.InsertRowWithValues(Grid.RowCount, List);
+    Grid.Objects[clName, Grid.RowCount - 1] := Module; // rows can be sorted: keep the module with its row
   end;
 
 begin
@@ -205,11 +217,8 @@ begin
       Exit;
     end;
 
-  case PageControl.ActivePageIndex of
-    apBible        : CurrModule := Tools.Bibles[BiblesGrid.Row-1];
-    apCommentaries : CurrModule := Tools.Commentaries[CommentariesGrid.Row-1];
-    apDictionaries : CurrModule := Tools.Dictionaries[DictionariesGrid.Row-1];
-  end;
+  CurrModule := RowModule(ActiveGrid, ActiveGrid.Row);
+  if CurrModule = nil then Exit;
 
   LabelFilename.Caption := CurrModule.fileName;
   LabelFile.Visible := LabelFilename.Caption <> '';

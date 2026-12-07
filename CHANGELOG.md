@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+- Bibles are sorted by what they contain: the Bible list is grouped under Full Bibles, New Testament, Old Testament, With Apocrypha and Partial, with a short description next to each Bible ("OT + NT", "NT", "Psalms + NT", "OT + NT + Apocrypha"...). Tools → Modules has a Contents column. The books of each Bible are looked up once and kept in modules.ini until the file changes.
+- Tools → Modules: after sorting by a column, selecting a row or deleting could act on another module.
+- Linux (Qt5): the Bible list opens below the box instead of covering the whole screen.
+
 ## 6.6.2
 
 - Linux (Qt5): the menu bar and the tab headers follow the color theme. With a dark desktop theme they showed light text on the light Sepia background, and the area next to the search box stayed dark.

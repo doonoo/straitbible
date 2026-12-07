@@ -35,7 +35,7 @@ object ShelfForm: TShelfForm
         Width = 606
         Align = alClient
         AutoFillColumns = True
-        ColCount = 3
+        ColCount = 4
         ColumnClickSorts = True
         Columns = <        
           item
@@ -59,6 +59,13 @@ object ShelfForm: TShelfForm
             Title.Alignment = taCenter
             Title.Caption = '🌎'
             Width = 40
+          end        
+          item
+            ButtonStyle = cbsNone
+            SizePriority = 0
+            Title.Alignment = taCenter
+            Title.Caption = 'Contents'
+            Width = 150
           end>
         DefaultDrawing = False
         FixedCols = 0
@@ -73,8 +80,9 @@ object ShelfForm: TShelfForm
         OnSelection = GridSelection
         ColWidths = (
           30
-          532
+          382
           40
+          150
         )
       end
     end

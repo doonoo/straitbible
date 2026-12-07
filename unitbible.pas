@@ -20,6 +20,9 @@ type
     sorting : integer;
   end;
 
+  // what a Bible contains, worked out from the numbers of its books
+  TBibleGroup = (bgFull, bgNewTestament, bgOldTestament, bgApocrypha, bgPartial);
+
   TBibleAlias = record
     bible, book, chapter, verse, text, books, number, name, abbr : string;
   end;
@@ -63,7 +66,18 @@ type
     function VersesCount(Verse: TVerse): integer;
     function GetFootnote(Verse: TVerse; marker: string): string;
     destructor Destroy; override;
+  public
+    otBooks, ntBooks, apBooks : integer; // books of the Old Testament, New Testament, Apocrypha
+    procedure ReadContents(const IniFile: TIniFile);
+    function ContentsGroup: TBibleGroup;
+    function ContentsTag: string;
+  private
+    BookNumbers : array of integer; // the books in the file (unbound numbering)
+    function DetectBooks: string;
+    procedure SetBookNumbers(const s: string);
   end;
+
+function BibleGroupName(Group: TBibleGroup): string;
 
 type
   TBibles = class(TFPGList<TBible>)
@@ -83,7 +97,7 @@ type
 
 implementation
 
-uses UnitSQLiteEx;
+uses UnitSQLiteEx, UnitLocal;
 
 const
   unboundAlias : TBibleAlias = (
@@ -669,6 +683,141 @@ begin
   inherited Destroy;
 end;
 
+//-------------------------------------------------------------------------------------------------
+//                          contents: Old Testament, New Testament, Apocrypha
+//-------------------------------------------------------------------------------------------------
+
+const
+  OTCount = 39;
+  NTCount = 27;
+  OTNearly = 37; // a Bible missing one or two books still counts as having the testament
+  NTNearly = 26;
+
+// the numbers of the books in the file, e.g. '1,2,3' (one quick query)
+function TBible.DetectBooks: string;
+var
+  n : integer;
+  List : TStringList;
+begin
+  Result := '';
+  List := TStringList.Create;
+  try
+    try
+      Query.SQL.Text := 'SELECT DISTINCT ' + z.book + ' FROM ' + z.bible;
+      Query.Open;
+      while not Query.Eof do
+        begin
+          n := DecodeID(Query.Fields[0].AsInteger);
+          if n > 0 then List.Add(IntToStr(n));
+          Query.Next;
+        end;
+    except
+      //
+    end;
+  finally
+    Query.Close;
+  end;
+  List.Delimiter := ',';
+  List.StrictDelimiter := True;
+  Result := List.DelimitedText;
+  List.Free;
+end;
+
+procedure TBible.SetBookNumbers(const s: string);
+var
+  item : string;
+  n : integer;
+begin
+  BookNumbers := [];
+  otBooks := 0; ntBooks := 0; apBooks := 0;
+  for item in s.Split(',') do
+    begin
+      n := StrToIntDef(item, 0);
+      if n <= 0 then Continue;
+      BookNumbers := Concat(BookNumbers, [n]);
+      if n <= OTCount then Inc(otBooks)
+      else if n <= OTCount + NTCount then Inc(ntBooks)
+      else Inc(apBooks);
+    end;
+end;
+
+// reads the books from modules.ini; looks into the file only when it changed since the last time
+procedure TBible.ReadContents(const IniFile: TIniFile);
+var
+  stamp, books : string;
+begin
+  stamp := IntToStr(FileAge(filePath));
+  if IniFile.ReadString(FileName, 'BooksStamp', '') = stamp then
+    books := IniFile.ReadString(FileName, 'Books', '')
+  else
+    begin
+      books := DetectBooks;
+      IniFile.WriteString(FileName, 'Books', books);
+      IniFile.WriteString(FileName, 'BooksStamp', stamp);
+    end;
+  SetBookNumbers(books);
+end;
+
+function TBible.ContentsGroup: TBibleGroup;
+var
+  ot, nt : boolean;
+begin
+  ot := otBooks >= OTNearly;
+  nt := ntBooks >= NTNearly;
+  if apBooks > 0 then Result := bgApocrypha
+  else if ot and nt then Result := bgFull
+  else if nt and (otBooks = 0) then Result := bgNewTestament
+  else if ot and (ntBooks = 0) then Result := bgOldTestament
+  else Result := bgPartial;
+end;
+
+// a short description, e.g. 'OT + NT', 'NT', 'Psalms + NT', 'OT + NT + Apocrypha'
+function TBible.ContentsTag: string;
+
+  function Titles(first, last: integer): string;
+  var
+    n : integer;
+  begin
+    Result := '';
+    for n in BookNumbers do
+      if (n >= first) and (n <= last) and (n <= Length(TitlesArray)) then
+        begin
+          if Result <> '' then Result += ', ';
+          Result += T(TitlesArray[n]);
+        end;
+  end;
+
+  function Part(count, total, nearly, first: integer; const short: string): string;
+  begin
+    if count = 0 then Result := ''
+    else if count = total then Result := T(short)
+    else if count >= nearly then Result := T(short) + ' (' + IntToStr(count) + ')'
+    else if count <= 2 then Result := Titles(first, first + total - 1)
+    else Result := IntToStr(count) + ' ' + T(short);
+  end;
+
+var
+  parts : TStringArray = [];
+  item : string;
+begin
+  item := Part(otBooks, OTCount, OTNearly, 1, 'OT');           if item <> '' then parts.Add(item);
+  item := Part(ntBooks, NTCount, NTNearly, OTCount + 1, 'NT'); if item <> '' then parts.Add(item);
+  if apBooks > 0 then parts.Add(T('Apocrypha'));
+  Result := ' + '.Join(' + ', parts);
+end;
+
+function BibleGroupName(Group: TBibleGroup): string;
+begin
+  case Group of
+    bgFull         : Result := T('Full Bibles');
+    bgNewTestament : Result := T('New Testament');
+    bgOldTestament : Result := T('Old Testament');
+    bgApocrypha    : Result := T('With Apocrypha');
+  else
+    Result := T('Partial');
+  end;
+end;
+
 //=================================================================================================
 //                                           TBibles
 //=================================================================================================
@@ -757,6 +906,7 @@ begin
   IniFile := TIniFile.Create(ModulesFile);
   try
     Result.ReadPrivate(IniFile);
+    Result.ReadContents(IniFile);
   finally
     IniFile.Free;
   end;
@@ -778,8 +928,17 @@ var
   Bible : TBible;
 begin
   IniFile := TIniFile.Create(ModulesFile);
-  for Bible in Self do Bible.ReadPrivate(IniFile);
-  IniFile.Free;
+  IniFile.CacheUpdates := True; // the books of new or changed files are written once at the end
+  try
+    for Bible in Self do
+      begin
+        Bible.ReadPrivate(IniFile);
+        Bible.ReadContents(IniFile);
+      end;
+    IniFile.UpdateFile;
+  finally
+    IniFile.Free;
+  end;
 end;
 
 destructor TBibles.Destroy;

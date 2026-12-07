@@ -274,14 +274,14 @@ object MainForm: TMainForm
       Align = alTop
       BorderSpacing.Left = 4
       BorderSpacing.Right = 4
-      DropDownCount = 12
+      DropDownCount = 20
       Font.Color = clWindowText
       Font.Height = -13
       ItemHeight = 17
       OnChange = ComboBoxChange
       OnDrawItem = ComboBoxDrawItem
       ParentFont = False
-      Style = csDropDownList
+      Style = csOwnerDrawFixed
       TabOrder = 0
     end
     object BookBox: TListBox
