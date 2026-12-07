@@ -11,7 +11,7 @@ set -e
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ZEOS="${1:-$ROOT/components/zeosdb}"
-WS="${LCL_WIDGETSET:-gtk2}"
+WS="${LCL_WIDGETSET:-qt5}"
 PCP="${LAZARUS_PCP:-$ROOT/.lazarus-config}"   # a private Lazarus configuration, so the build touches nothing in $HOME
 
 if [ ! -f "$ZEOS/packages/lazarus/zcomponent.lpk" ]; then

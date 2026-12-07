@@ -4,7 +4,7 @@ What is in this folder:
 
 | File | What it is |
 |---|---|
-| `build-linux.sh` | builds the program with `lazbuild` (GTK2) from a clean checkout |
+| `build-linux.sh` | builds the program with `lazbuild` (Qt5; set `LCL_WIDGETSET=gtk2` for the old GTK2 build) from a clean checkout |
 | `install-linux.sh` | installs the built program into `DESTDIR`/`PREFIX` (binary, modules, translations, icons, desktop file) |
 | `io.github.doonoo.StraitBible.desktop` | menu entry |
 | `io.github.doonoo.StraitBible.metainfo.xml` | AppStream data (needed by software centers, Flathub, ...) |

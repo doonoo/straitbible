@@ -6,7 +6,8 @@ uses
   Forms, SysUtils, Classes, Graphics, Controls, ExtCtrls,
   {$ifdef windows} Windows, Printers, OSPrinters, {$endif}
   {$ifdef windows} RichEdit, rmWinEx, {$endif}
-  {$ifdef linux} rmGtk2ex, {$endif}
+  {$ifdef lclgtk2} rmGtk2ex, {$endif}
+  {$ifdef lclqt5} rmQt5ex, {$endif}
   RichMemo, RichMemoUtils, LazUTF8, UnitLib;
 
 type
@@ -102,7 +103,8 @@ end;
 procedure TRichMemoEx.HideCursor;
 begin
    {$ifdef windows} HideCaret(Handle); {$endif}
-   {$ifdef linux} Gtk2HideCursor(Handle); {$endif}
+   {$ifdef lclgtk2} Gtk2HideCursor(Handle); {$endif}
+   {$ifdef lclqt5} Qt5HideCursor(Handle); {$endif}
 end;
 
 procedure TRichMemoEx.Hide_Selection;
@@ -170,19 +172,22 @@ end;
 procedure TRichMemoEx.CopyToClipboard;
 begin
   inherited;
-  {$ifdef linux} Gtk2Copy(Handle); {$endif}
+  {$ifdef lclgtk2} Gtk2Copy(Handle); {$endif}
+  {$ifdef lclqt5} Qt5Copy(Handle); {$endif}
 end;
 
 procedure TRichMemoEx.CutToClipboard;
 begin
   inherited;
-  {$ifdef linux} Gtk2Cut(Handle); {$endif}
+  {$ifdef lclgtk2} Gtk2Cut(Handle); {$endif}
+  {$ifdef lclqt5} Qt5Cut(Handle); {$endif}
 end;
 
 procedure TRichMemoEx.PasteFromClipboard;
 begin
   inherited;
-  {$ifdef linux} Gtk2Paste(Handle); {$endif}
+  {$ifdef lclgtk2} Gtk2Paste(Handle); {$endif}
+  {$ifdef lclqt5} Qt5Paste(Handle); {$endif}
 end;
 
 function TRichMemoEx.LoadRichText(Source: TStream): Boolean;

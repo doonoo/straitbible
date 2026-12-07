@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- Linux: the program is now built with the Qt5 widgetset instead of GTK2 (`packaging/build-linux.sh`; set `LCL_WIDGETSET=gtk2` to get the old build). GTK2 has no dark themes on most current desktops, so menus, toolbars and dialogs stayed light grey next to the program's own dark theme, and combo boxes and fields in the Options window looked empty. The Qt5 build follows the desktop's own Qt theme (qt5ct, Kvantum, ...). It needs the `qt5pas` library (package `qt5pas` on Arch, `libqt5pas1` on Debian and Ubuntu).
+
 ## 6.4
 
 - Import of e-Sword Bibles: Modules window -> Import, choose one or more `.bblx` files (usually in `C:\ProgramData\e-Sword`). They are converted and added at once. Modules that e-Sword encrypts (most of those it downloads itself) cannot be imported and are reported as such.

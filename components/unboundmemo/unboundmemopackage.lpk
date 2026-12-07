@@ -20,7 +20,7 @@
     </CompilerOptions>
     <Description Value="UnboundMemo control."/>
     <License Value="LGPL"/>
-    <Files Count="8">
+    <Files Count="9">
       <Item1>
         <Filename Value="unboundmemo.pas"/>
         <HasRegisterProc Value="True"/>
@@ -58,6 +58,11 @@
         <Filename Value="unitlib.pas"/>
         <UnitName Value="UnitLib"/>
       </Item8>
+      <Item9>
+        <Filename Value="rmqt5ex.pas"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="rmQt5ex"/>
+      </Item9>
     </Files>
     <RequiredPkgs Count="3">
       <Item1>
