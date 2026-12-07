@@ -1,6 +1,6 @@
 
 Name: straitbible
-Version: 6.5
+Version: 6.6
 Release: 0
 Group: Applications/Education
 Summary: Open Source Bible Application 

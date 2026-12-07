@@ -1,5 +1,16 @@
 # Changes
 
+## 6.6
+
+- Import of e-Sword Bibles:
+  - also `.bbli` files (the newer e-Sword format): their HTML is converted, `&amp;` and other entities become real characters, line breaks no longer glue words together, red letter is kept, and interlinear tables become the English words with their Strong's numbers and morphology;
+  - Strong's numbers of `.bblx` files are real Strong's tags (they were glued to the words as plain text);
+  - broken characters in a module no longer leave whole chapters blank (the reader also skips a verse it cannot load);
+  - the language of the module is guessed from its letters (it was empty), titles with a line break are put on one line;
+  - in Greek modules the "?" that stood for the ano teleia is shown as "·".
+- Bold text in Bibles is shown as bold.
+- Linux: `packaging/build-linux.sh` fetches ZeosLib by itself and builds with GTK2 when the `qt5pas` library is not installed.
+
 ## 6.5
 
 - Compare tab: a link to the next verse beside the reference moves on to the next verse (then the next chapter and book) without leaving the tab.
