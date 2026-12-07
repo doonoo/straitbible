@@ -12,6 +12,8 @@ unit UnitChrome;
 //  - tab headers:   the tab control window is subclassed and its headers are painted here
 //
 // All of it is Windows only and is skipped silently when a call is not available.
+// With the Qt5 widgetset the menu bar and the tab headers get a style sheet with the theme colors
+// (otherwise they keep the text color of the desktop theme on the theme background).
 // On other systems the procedures do nothing.
 
 interface
@@ -45,7 +47,8 @@ procedure ChromeMenu(Menu: TMenu; enabled: boolean);
 implementation
 
 uses
-  LCLType, StdCtrls, ExtCtrls, LCLProc {$ifdef windows}, Windows, Messages {$endif};
+  LCLType, StdCtrls, ExtCtrls, LCLProc {$ifdef windows}, Windows, Messages {$endif}
+  {$ifdef LCLQt5}, qt5, qtwidgets {$endif};
 
 {$ifdef windows}
 
@@ -614,10 +617,63 @@ end;
 
 {$else}
 
+{$ifdef LCLQt5}
+function CssColor(c: TColor): string;
+begin
+  c := ColorToRGB(c);
+  Result := Format('#%.2x%.2x%.2x', [Red(c), Green(c), Blue(c)]);
+end;
+
+function Blend(a, b: TColor; percent: integer): TColor;
+begin
+  a := ColorToRGB(a);
+  b := ColorToRGB(b);
+  Result := RGBToColor(Red(a) + (Red(b) - Red(a)) * percent div 100,
+                       Green(a) + (Green(b) - Green(a)) * percent div 100,
+                       Blue(a) + (Blue(b) - Blue(a)) * percent div 100);
+end;
+
+procedure SetStyleSheet(W: QWidgetH; const css: string);
+var
+  ws : WideString;
+begin
+  if W = nil then Exit;
+  ws := WideString(css);
+  QWidget_setStyleSheet(W, @ws);
+end;
+
+procedure ChromeUpdate(Form: TForm; Tabs: TPageControl; enabled: boolean;
+  bar, barText, selected, accent: TColor);
+var
+  b, t, s, a : string;
+begin
+  b := CssColor(bar); t := CssColor(barText); s := CssColor(selected); a := CssColor(accent);
+
+  if (Form <> nil) and Form.HandleAllocated and (TQtMainWindow(Form.Handle).MenuBar <> nil) then
+    if enabled then
+      SetStyleSheet(TQtMainWindow(Form.Handle).MenuBar.Widget,
+        'QMenuBar { background: ' + b + '; color: ' + t + '; }' +
+        'QMenuBar::item { background: transparent; color: ' + t + '; padding: 3px 8px; }' +
+        'QMenuBar::item:selected, QMenuBar::item:pressed { background: ' + s + '; color: ' + t + '; }')
+    else
+      SetStyleSheet(TQtMainWindow(Form.Handle).MenuBar.Widget, '');
+
+  if (Tabs <> nil) and Tabs.HandleAllocated then
+    if enabled then
+      SetStyleSheet(TQtTabWidget(Tabs.Handle).TabBar.Widget,
+        'QTabBar::tab { background: ' + b + '; color: ' + t + '; padding: 4px 10px;' +
+        ' border: 1px solid ' + CssColor(Blend(bar, barText, 25)) + '; border-bottom: none; }' +
+        'QTabBar::tab:selected { background: ' + s + '; color: ' + t + '; border-top: 2px solid ' + a + '; }' +
+        'QTabBar::tab:hover:!selected { color: ' + a + '; }')
+    else
+      SetStyleSheet(TQtTabWidget(Tabs.Handle).TabBar.Widget, '');
+end;
+{$else}
 procedure ChromeUpdate(Form: TForm; Tabs: TPageControl; enabled: boolean;
   bar, barText, selected, accent: TColor);
 begin
 end;
+{$endif}
 
 procedure ChromeDarkScrollbars(Control: TWinControl; dark: boolean);
 begin

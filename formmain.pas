@@ -594,6 +594,7 @@ begin
 
   LoadFonts; // bundled and user fonts, before the saved font is selected
   ReadConfig;
+  {$ifdef linux} ToolPanel.Color := clForm; {$endif} // before the theme, which records and repaints it
   ApplyTheme(False);
   MakeRecentMenu;
 
@@ -615,7 +616,6 @@ begin
 
   {$ifdef linux}
     StandardToolBar.ParentColor := True;
-    ToolPanel.Color := clForm;
     ActionFilePrint.Visible := False;
     ActionEditUndo.Visible := False;
     ActionBullets.Visible := False;
