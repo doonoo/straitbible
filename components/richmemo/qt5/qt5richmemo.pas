@@ -4,8 +4,10 @@ interface
 
 {$mode delphi}
 
-{$define RMQT5_TEXTFORMATS} // the feature is available in Qt5 Trunk
-                            // it allows to query Qt5TextEdit for character formats array
+// RMQT5_TEXTFORMATS lets GetStyleRange query Qt5TextEdit for its array of character formats. It needs
+// QTextBlock_textFormatsCount, which older libQt5Pas (Ubuntu 22.04) does not have, and Strait Bible does not
+// use GetStyleRange: off unless -dRMQT5_TEXTFORMATS is given.
+{.$define RMQT5_TEXTFORMATS}
 {$ifdef RMQT5_NOTEXTFORMATS}{$undef RMQT5_TEXTFORMATS}{$endif}
 
 //
