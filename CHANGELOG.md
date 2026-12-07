@@ -1,5 +1,9 @@
 # Changes
 
+## 6.6.2
+
+- Linux (Qt5): the menu bar and the tab headers follow the color theme. With a dark desktop theme they showed light text on the light Sepia background, and the area next to the search box stayed dark.
+
 ## 6.6.1
 
 - Linux: the release build links again (it failed since 6.5 with the Qt5 library of Ubuntu 22.04), so the `.tar.gz` and `.deb` are back on the Releases page.
