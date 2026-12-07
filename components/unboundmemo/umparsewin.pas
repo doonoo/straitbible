@@ -76,6 +76,8 @@ begin
   if Tag = '</S>' then r := color + '\nosupersub_';
   if Tag =  '<i>' then r := '\cf5\i_';
   if Tag = '</i>' then r := color + '\i0_';
+  if Tag =  '<b>' then r := '\b_';
+  if Tag = '</b>' then r := '\b0_';
 
   if Tag =  '<br>' then r := '\par_';
   if Tag = '<rtl>' then r := '\rtlpar\qr_';

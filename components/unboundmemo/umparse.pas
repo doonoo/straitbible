@@ -59,6 +59,7 @@ begin
   if Tag = '<S>' then begin fp.Color := clSysBrown; fp.VScriptPos := vpSuperScript end else
   if Tag = '<R>' then begin fp.Color := clSysRed;   fp.VScriptPos := vpSuperScript end else
   if Tag = '<i>' then begin fp.Color := clSysGray;  fp.Style += [fsItalic] end else
+  if Tag = '<b>' then fp.Style += [fsBold] else
 
   Result := false;
 end;
@@ -139,6 +140,8 @@ begin
       if Original[i] = '>' then
         begin
           fp := fp0;
+          // bold and italic add to the formatting already there: <b><i>title</i></b> stays bold
+          if (Tag = '<b>') or (Tag = '<i>') then Memo.GetTextAttributes(idx, fp);
           if iif(html, ApplyHtml(Tag, fp), ApplyString(Tag, fp))
             then Memo.SetTextAttributes(idx, iLength(Tag), fp);
           IsTag := False;

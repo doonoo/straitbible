@@ -12,7 +12,7 @@ function Prepare(s: string; format: TFileFormat; purge: boolean = true): string;
 implementation
 
 const
-  Max = 20;
+  Max = 22;
   TagsDictionary : array [1..Max,1..2] of string = (
     ('<FR>', '<J>'),('<Fr>','</J>'),
     ('<-->', '<S>'),('<-->','</S>'),  // strong
@@ -23,7 +23,8 @@ const
     ('<E>',  '<n>'),('<e>', '</n>'),  // english translation
     ('<T>',  '<n>'),('<t>', '</n>'),  // translation
     ('<X>',  '<m>'),('<x>', '</m>'),  // transliteration
-    ('<RF>', '<f>'),('<Rf>','</f>')); // footnote
+    ('<RF>', '<f>'),('<Rf>','</f>'),  // footnote
+    ('<b>',  '<b>'),('</b>', '</b>')); // bold
 
 procedure MyswordStrongsToUnbound(var s: string);
 var

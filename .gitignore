@@ -32,3 +32,6 @@ straitbible
 Rubbish/*
 !packaging/*.sh
 !packaging/**/*.sh
+components/zeosdb/
+.lazarus-config/
+straitbible_linux

@@ -314,6 +314,10 @@ begin
             begin
               if not cell then if closing then out_ += '</i>' else out_ += '<i>';
             end
+          else if (name = 'b') or (name = 'strong') then
+            begin
+              if not cell then if closing then out_ += '</b>' else out_ += '<b>';
+            end
           else if name = 'red' then
             begin
               if not cell then if closing then out_ += '<Fr>' else out_ += '<FR>';
@@ -403,6 +407,13 @@ var
     if Result = '' then Result := 'cp1252';
   end;
 
+  // Greek has no question mark "?" (it uses ";"): in a Greek font a "?" is the ano teleia "·"
+  // that Windows-1253 could not encode when the module was made
+  function GreekChar(const c: string): string;
+  begin
+    if (c = '?') and (CodecOfFont = 'cp1253') then Result := '·' else Result := c;
+  end;
+
 begin
   if Pos('\', s) = 0 then Exit(HtmlVerse(s));
 
@@ -483,7 +494,7 @@ begin
             else if (i < n) and (s[i+1] = '''') then
               begin
                 if skip = 0 then
-                  Emit(PlainChar(ByteToUtf8(StrToIntDef('$' + Copy(s, i + 2, 2), 63), CodecOfFont)));
+                  Emit(GreekChar(PlainChar(ByteToUtf8(StrToIntDef('$' + Copy(s, i + 2, 2), 63), CodecOfFont))));
                 Inc(i, 4);
               end
             else
@@ -495,7 +506,7 @@ begin
 
         else
           begin
-            if (skip = 0) and not (s[i] in [#10, #13]) then Emit(PlainChar(s[i]));
+            if (skip = 0) and not (s[i] in [#10, #13]) then Emit(GreekChar(PlainChar(s[i])));
             Inc(i);
           end;
       end;
