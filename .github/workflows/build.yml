@@ -26,7 +26,7 @@ jobs:
       - name: Install Lazarus and Free Pascal
         run: |
           sudo apt-get update
-          sudo apt-get install -y lazarus fpc libgtk2.0-dev libsqlite3-dev
+          sudo apt-get install -y lazarus fpc lazarus-ide-qt5 libqt5pas-dev libsqlite3-dev
 
       - name: Get ZeosLib 7.2 (the 8.0 branch needs a newer compiler)
         run: git clone --depth 1 --branch 7.2.14-stable https://github.com/marsupilami79/zeoslib.git "$RUNNER_TEMP/zeoslib"
@@ -45,7 +45,7 @@ jobs:
           Version: $VERSION
           Architecture: amd64
           Maintainer: Strait Bible contributors <noreply@users.noreply.github.com>
-          Depends: libgtk2.0-0, libsqlite3-0
+          Depends: libqt5pas1, libsqlite3-0
           Section: text
           Priority: optional
           Homepage: https://github.com/doonoo/straitbible
