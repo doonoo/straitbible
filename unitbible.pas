@@ -337,8 +337,13 @@ begin
       Query.Open;
       while not Query.Eof do
         try
-          line := Query.FieldByName(z.text).AsString;
-          line := Prepare(line, format, false);
+          // one broken verse must not hide the whole chapter
+          try
+            line := Query.FieldByName(z.text).AsString;
+            line := Prepare(line, format, false);
+          except
+            line := '';
+          end;
           Result.Add(line);
         finally
           Query.Next;
@@ -370,8 +375,12 @@ begin
       Query.Open;
       while not Query.Eof do
         try
-          line := Query.FieldByName(z.text).AsString;
-          if not raw then line := Prepare(line, format, nt);
+          try
+            line := Query.FieldByName(z.text).AsString;
+            if not raw then line := Prepare(line, format, nt);
+          except
+            line := '';
+          end;
           Result.Add(line);
         finally
           Query.Next;

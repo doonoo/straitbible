@@ -269,7 +269,7 @@ begin
   Tools.SetCurrBible(CurrModule as TBible);
 end;
 
-// Bible modules of e-Sword (.bblx) are converted to the format of this program and added to the list.
+// Bible modules of e-Sword (.bblx, .bbli) are converted to the format of this program and added to the list.
 procedure TShelfForm.ButtonImportClick(Sender: TObject);
 var
   Dlg : TOpenDialog;
@@ -280,7 +280,7 @@ begin
   Dlg := TOpenDialog.Create(Self);
   try
     Dlg.Title := T('Import Bibles from e-Sword (.bblx)');
-    Dlg.Filter := 'e-Sword (*.bblx)|*.bblx;*.BBLX|*.*|*.*';
+    Dlg.Filter := 'e-Sword (*.bblx, *.bbli)|*.bblx;*.BBLX;*.bbli;*.BBLI|*.*|*.*';
     Dlg.Options := Dlg.Options + [ofAllowMultiSelect, ofFileMustExist];
     {$ifdef windows}
       if DirectoryExists('C:\ProgramData\e-Sword') then Dlg.InitialDir := 'C:\ProgramData\e-Sword'
